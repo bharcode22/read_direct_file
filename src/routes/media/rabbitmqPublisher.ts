@@ -19,7 +19,7 @@ export async function publishAudioEvent(folderName: string) {
 
     const message = JSON.stringify({
         event: 'NEW_AUDIO_FOLDER',
-        folder: folderName,
+        file: folderName,
         timestamp: new Date().toISOString(),
     });
 
