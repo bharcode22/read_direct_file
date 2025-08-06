@@ -1,18 +1,30 @@
 import { createServer } from 'http';
-import App from './server';
+import express, { Express } from 'express';
+import { startChokidarWatcher } from './routes/media/media.controller';
+import { initRabbitMQ } from './routes/media/rabbitmqPublisher';
 
-const server = createServer(App);
 const PORT = 3002;
 const HOST = '0.0.0.0';
 
-const onListening = () => {
-    const addr = server.address();
-    const bind = typeof addr === 'string' ? `pipe ${addr}` : `port ${PORT}`;
-    console.log(`Listening on ${bind}`);
-    console.log(`http://${HOST}:${PORT}`);
-};
+const app: Express = express();
+const server = createServer(app);
 
-server.on('listening', onListening);
-server.listen(PORT, HOST);
+async function startServer() {
+    try {
+        await initRabbitMQ();
+        
+        server.listen(PORT, HOST, () => {
+            const addr = server.address();
+            const bind = typeof addr === 'string' ? `pipe ${addr}` : `port ${PORT}`;
+            console.log(`✅ Listening on ${bind}`);
+            console.log(`🌐 http://${HOST}:${PORT}`);
+            startChokidarWatcher();
+        });
 
-export default server
+    } catch (err) {
+        console.error('❌ Gagal memulai server:', err);
+        process.exit(1);
+    }
+}
+
+startServer();
